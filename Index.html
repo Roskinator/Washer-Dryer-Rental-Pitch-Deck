@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="slides-format" content="16-9">
+    <title>Simple Rentals — Investor Pitch</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+        @theme {
+            --color-bg: #f7f4f0;
+            --color-bg-deep: #ede9e3;
+            --color-surface: #ffffff;
+            --color-text: #1a1a1a;
+            --color-text-secondary: #4a4a4a;
+            --color-text-muted: #888880;
+            --color-accent-1: #2d7d6f;
+            --color-accent-2: #4aa897;
+            --color-accent-3: #c4813a;
+            --color-glass-bg: rgba(255,255,255,0.85);
+            --color-glass-border: rgba(0,0,0,0.07);
+            --color-vignette: rgba(0,0,0,0.04);
+            --font-display: 'DM Serif Display', serif;
+            --font-body: 'DM Sans', sans-serif;
+        }
+    </style>
+    <style>
+        :root {
+            --color-bg: #f7f4f0;
+            --color-text: #1a1a1a;
+            --glow-color-rgb: 45,125,111;
+        }
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body { background: var(--color-bg); margin: 0; }
+        body { font-family: 'DM Sans', sans-serif; color: var(--color-text); overflow: hidden; height: 100vh; width: 100vw; }
+        .deck { width: 100vw; height: 100vh; position: relative; }
+        .slide {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--color-bg);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            opacity: 0; transform: scale(0.97); transition: opacity 0.6s ease, transform 0.6s ease;
+            pointer-events: none; overflow: hidden;
+        }
+        .slide.active { opacity: 1; transform: scale(1); pointer-events: all; }
+        .slide > .content { position: relative; z-index: 2; width: 100%; max-width: 1060px; padding: clamp(2rem, 4vw, 4rem); }
+        .nav-controls {
+            position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+            display: flex; align-items: center; gap: 14px; z-index: 100;
+            background: rgba(255,255,255,0.92); backdrop-filter: blur(10px);
+            padding: 9px 22px; border-radius: 40px; border: 1px solid rgba(0,0,0,0.1);
+            box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+        }
+        .nav-btn { width: 36px; height: 36px; border: none; background: transparent; color: #2d7d6f; border-radius: 50%; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
+        .nav-btn:hover { background: rgba(45,125,111,0.1); }
+        .slide-dots { display: flex; gap: 6px; }
+        .slide-dots .dot { width: 8px; height: 8px; border-radius: 50%; background: #d4cfc8; cursor: pointer; transition: background 0.3s, transform 0.3s; }
+        .slide-dots .dot.active { background: #2d7d6f; transform: scale(1.4); }
+        .slide-counter { font-size: 0.75rem; color: #888880; min-width: 36px; text-align: center; font-family: 'DM Sans', sans-serif; }
+        .reveal { opacity: 0; transform: translateY(16px); }
+
+        /* Decorative rule lines */
+        .rule { display: block; width: 48px; height: 2px; background: #2d7d6f; margin-bottom: 1.2rem; }
+        .rule-lg { display: block; width: 64px; height: 3px; background: linear-gradient(90deg,#2d7d6f,#4aa897); margin-bottom: 1.2rem; }
+
+        /* Card styles */
+        .card {
+            background: #ffffff;
+            border: 1px solid rgba(0,0,0,0.07);
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+            transition: transform 0.25s, box-shadow 0.25s;
+        }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 8px 28px rgba(0,0,0,0.09); }
+
+        /* Tag pill */
+        .tag { display: inline-block; padding: 0.3rem 0.9rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+        .tag-teal { background: rgba(45,125,111,0.1); color: #2d7d6f; }
+        .tag-amber { background: rgba(196,129,58,0.1); color: #c4813a; }
+        .tag-dark { background: rgba(26,26,26,0.07); color: #4a4a4a; }
+
+        /* Bar chart */
+        .hbar-track { background: #ede9e3; border-radius: 4px; height: 22px; overflow: hidden; }
+        .hbar-fill { height: 100%; border-radius: 4px; transition: width 0.7s ease; width: 0%; }
+
+        /* Stat block */
+        .stat-num { font-family: 'DM Serif Display', serif; font-size: clamp(2.2rem,4vw,3rem); font-style: italic; color: #2d7d6f; line-height: 1; }
+        .stat-num-amber { color: #c4813a; }
+
+        /* Background geometry */
+        .bg-geo { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+        .geo-circle { position: absolute; border-radius: 50%; }
+
+        /* Section accent stripe */
+        .accent-stripe { position: absolute; top: 0; right: 0; width: 320px; height: 100%; background: linear-gradient(135deg, #2d7d6f08, #4aa89712); z-index: 0; clip-path: polygon(40% 0%, 100% 0%, 100% 100%, 0% 100%); }
+
+        /* Timeline */
+        .tl-line { position: absolute; left: 18px; top: 0; bottom: 0; width: 1.5px; background: linear-gradient(to bottom, #2d7d6f, #c4813a60); }
+        .tl-dot { position: absolute; left: 11px; width: 16px; height: 16px; border-radius: 50%; background: #2d7d6f; border: 3px solid #f7f4f0; box-shadow: 0 0 0 2px #2d7d6f30; }
+
+        /* Fund use donut placeholder */
+        .fund-bar { height: 16px; border-radius: 8px; overflow: hidden; display: flex; }
+
+        .slide::after {
+            content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+            background: radial-gradient(ellipse at center, transparent 60%, var(--color-vignette) 100%);
+        }
+
+        @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.1ms !important; } }
+    
+        #inv-slider { pointer-events: all; }
+        #inv-slider::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none;
+            width: 22px; height: 22px; border-radius: 50%;
+            background: #4aa897; cursor: pointer;
+            box-shadow: 0 0 0 4px rgba(74,168,151,0.3);
+        }
+        #inv-slider::-moz-range-thumb {
+            width: 22px; height: 22px; border-radius: 50%;
+            background: #4aa897; cursor: pointer; border: none;
+        }
+    </style>
+</head>
+<body>
+<div class="deck-wrapper" id="deck-wrapper">
+<div class="deck">
+
+    <!-- SLIDE 1: TITLE -->
+    <div class="slide active" data-slide="1" style="background: #1a2e2b;">
+        <div class="bg-geo">
+            <div class="geo-circle" style="width:600px;height:600px;top:-200px;right:-200px;background:radial-gradient(circle,rgba(45,125,111,0.25),transparent 70%);"></div>
+            <div class="geo-circle" style="width:400px;height:400px;bottom:-150px;left:-100px;background:radial-gradient(circle,rgba(196,129,58,0.18),transparent 70%);"></div>
+        </div>
+        <!-- Subtle grid pattern overlay -->
+        <div style="position:absolute;inset:0;z-index:0;opacity:0.04;background-image:linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.5) 1px,transparent 1px);background-size:60px 60px;"></div>
+        <div class="content" style="z-index:2;position:relative;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;">
+                <div>
+                    <div class="reveal" style="font-size:0.72rem;letter-spacing:0.25em;text-transform:uppercase;color:#4aa897;margin-bottom:1.5rem;font-weight:600;">Investor Pitch Deck · 2026</div>
+                    <h1 class="reveal" style="font-family:'DM Serif Display',serif;font-size:clamp(3rem,6vw,5.5rem);font-style:italic;color:#f7f4f0;line-height:1.05;margin-bottom:1.5rem;letter-spacing:-0.01em;">Simple<br>Rentals</h1>
+                    <p class="reveal" style="font-size:clamp(0.9rem,1.4vw,1.1rem);color:rgba(247,244,240,0.6);line-height:1.6;margin-bottom:2rem;max-width:380px;">Washer &amp; dryer rental subscriptions — recurring revenue, tangible assets, clear investor returns.</p>
+                    <div class="reveal" style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+                        <div style="background:rgba(45,125,111,0.2);border:1px solid rgba(74,168,151,0.3);padding:0.5rem 1.2rem;border-radius:6px;font-size:0.85rem;color:#4aa897;font-weight:500;">Up to $10,000 Sought</div>
+                        <div style="background:rgba(196,129,58,0.15);border:1px solid rgba(196,129,58,0.3);padding:0.5rem 1.2rem;border-radius:6px;font-size:0.85rem;color:#d4943f;font-weight:500;">25% ROI · 12 Months</div>
+                    </div>
+                </div>
+                <div class="reveal" style="display:flex;flex-direction:column;gap:1rem;">
+                    <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:1.4rem 1.6rem;">
+                        <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.15em;color:rgba(247,244,240,0.4);margin-bottom:0.4rem;">Current Monthly Revenue</div>
+                        <div style="font-family:'DM Serif Display',serif;font-size:2.4rem;font-style:italic;color:#4aa897;">$330</div>
+                        <div style="font-size:0.82rem;color:rgba(247,244,240,0.5);">6 active rental sets · Leesburg, FL</div>
+                    </div>
+                    <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:1.4rem 1.6rem;">
+                        <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.15em;color:rgba(247,244,240,0.4);margin-bottom:0.4rem;">Payback Per Unit</div>
+                        <div style="font-family:'DM Serif Display',serif;font-size:2.4rem;font-style:italic;color:#d4943f;">~3.6 mo</div>
+                        <div style="font-size:0.82rem;color:rgba(247,244,240,0.5);">$200 cost ÷ $55/mo revenue</div>
+                    </div>
+                    <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:1.4rem 1.6rem;">
+                        <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.15em;color:rgba(247,244,240,0.4);margin-bottom:0.4rem;">Your Return (Max Investment)</div>
+                        <div style="font-family:'DM Serif Display',serif;font-size:2.4rem;font-style:italic;color:#f7f4f0;">$12,500</div>
+                        <div style="font-size:0.82rem;color:rgba(247,244,240,0.5);">On a $10,000 investment in 12 months</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 2: THE BUSINESS -->
+    <div class="slide" data-slide="2">
+        <div class="accent-stripe"></div>
+        <div class="bg-geo">
+            <div class="geo-circle" style="width:300px;height:300px;bottom:-80px;right:-80px;background:radial-gradient(circle,rgba(45,125,111,0.08),transparent 70%);"></div>
+        </div>
+        <div class="content">
+            <span class="rule reveal"></span>
+            <div class="reveal" style="font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:#2d7d6f;font-weight:600;margin-bottom:0.6rem;">The Business</div>
+            <h2 class="reveal" style="font-family:'DM Serif Display',serif;font-size:clamp(2rem,4vw,3rem);font-style:italic;margin-bottom:2rem;line-height:1.2;">A subscription model for household appliances<br><em style="color:#2d7d6f;">people already need.</em></h2>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;">
+                <div class="card reveal" style="padding:1.6rem;">
+                    <div style="width:42px;height:42px;border-radius:10px;background:rgba(45,125,111,0.1);display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:1rem;">🛒</div>
+                    <div style="font-weight:700;font-size:1rem;margin-bottom:0.5rem;">Source</div>
+                    <div style="font-size:0.85rem;color:#4a4a4a;line-height:1.6;">Quality washer/dryer sets acquired for <strong>~$200/set</strong> through Facebook Marketplace and local deals.</div>
+                </div>
+                <div class="card reveal" style="padding:1.6rem;">
+                    <div style="width:42px;height:42px;border-radius:10px;background:rgba(45,125,111,0.1);display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:1rem;">📋</div>
+                    <div style="font-weight:700;font-size:1rem;margin-bottom:0.5rem;">Deploy</div>
+                    <div style="font-size:0.85rem;color:#4a4a4a;line-height:1.6;">Deliver, install, and onboard tenants with <strong>DocuSign contracts</strong> and auto-pay through Stripe.</div>
+                </div>
+                <div class="card reveal" style="padding:1.6rem;">
+                    <div style="width:42px;height:42px;border-radius:10px;background:rgba(45,125,111,0.1);display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:1rem;">🔄</div>
+                    <div style="font-weight:700;font-size:1rem;margin-bottom:0.5rem;">Collect</div>
+                    <div style="font-size:0.85rem;color:#4a4a4a;line-height:1.6;"><strong>$55/month per set</strong>, auto-renewing. No invoicing, no chasing — fully passive once deployed.</div>
+                </div>
+            </div>
+            <div class="reveal" style="margin-top:1.4rem;background:#ffffff;border:1px solid rgba(0,0,0,0.07);border-left:3px solid #2d7d6f;border-radius:0 10px 10px 0;padding:1rem 1.4rem;display:flex;align-items:center;gap:1rem;box-shadow:0 2px 8px rgba(0,0,0,0.04);">
+                <span style="font-size:1.5rem;">🛡️</span>
+                <span style="font-size:0.88rem;color:#4a4a4a;"><strong style="color:#1a1a1a;">2 reserve units</strong> kept on hand at all times — if a unit fails, a replacement is deployed immediately to protect subscription continuity.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 3: FINANCIALS -->
+    <div class="slide" data-slide="3">
+        <div class="bg-geo">
+            <div class="geo-circle" style="width:400px;height:400px;top:-100px;left:-100px;background:radial-gradient(circle,rgba(196,129,58,0.07),transparent 70%);"></div>
+        </div>
+        <div class="content">
+            <span class="rule reveal"></span>
+            <div class="reveal" style="font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:#2d7d6f;font-weight:600;margin-bottom:0.6rem;">Financial Snapshot</div>
+            <h2 class="reveal" style="font-family:'DM Serif Display',serif;font-size:clamp(1.8rem,3.5vw,2.6rem);font-style:italic;margin-bottom:1.8rem;line-height:1.2;">6 Active Sets. Real Revenue. Today.</h2>
+            <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:1.5rem;align-items:start;">
+                <div style="display:flex;flex-direction:column;gap:1rem;">
+                    <div class="card reveal" style="padding:1.4rem;border-top:3px solid #2d7d6f;">
+                        <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.12em;color:#888880;margin-bottom:0.3rem;">Monthly Revenue</div>
+                        <div class="stat-num">$330</div>
+                        <div style="font-size:0.8rem;color:#888880;margin-top:0.3rem;">6 sets × $55/mo</div>
+                    </div>
+                    <div class="card reveal" style="padding:1.4rem;border-top:3px solid #e8534a;">
+                        <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.12em;color:#888880;margin-bottom:0.3rem;">Monthly Expenses</div>
+                        <div class="stat-num" style="color:#c0493e;">$190</div>
+                        <div style="font-size:0.8rem;color:#888880;margin-top:0.3rem;">Fixed overhead</div>
+                    </div>
+                    <div class="card reveal" style="padding:1.4rem;border-top:3px solid #c4813a;">
+                        <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.12em;color:#888880;margin-bottom:0.3rem;">Net Monthly Income</div>
+                        <div class="stat-num stat-num-amber">$140</div>
+                        <div style="font-size:0.8rem;color:#888880;margin-top:0.3rem;">42% profit margin</div>
+                    </div>
+                </div>
+                <div class="card reveal" style="padding:1.6rem;">
+                    <div style="font-weight:600;font-size:0.95rem;margin-bottom:1.2rem;color:#1a1a1a;">Monthly Expense Breakdown</div>
+                    <div style="display:flex;flex-direction:column;gap:0.85rem;">
+                        <div>
+                            <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:0.3rem;"><span style="color:#4a4a4a;">Banking</span><span style="font-weight:600;color:#1a1a1a;">$30</span></div>
+                            <div class="hbar-track"><div class="hbar-fill" data-width="16" style="background:linear-gradient(90deg,#2d7d6f,#4aa897);"></div></div>
+                        </div>
+                        <div>
+                            <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:0.3rem;"><span style="color:#4a4a4a;">Google Workspace</span><span style="font-weight:600;color:#1a1a1a;">$40</span></div>
+                            <div class="hbar-track"><div class="hbar-fill" data-width="21" style="background:linear-gradient(90deg,#2d7d6f,#4aa897);"></div></div>
+                        </div>
+                        <div>
+                            <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:0.3rem;"><span style="color:#4a4a4a;">DocuSign Licensing</span><span style="font-weight:600;color:#1a1a1a;">$30</span></div>
+                            <div class="hbar-track"><div class="hbar-fill" data-width="16" style="background:linear-gradient(90deg,#2d7d6f,#4aa897);"></div></div>
+                        </div>
+                        <div>
+                            <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:0.3rem;"><span style="color:#4a4a4a;">Legal &amp; Compliance</span><span style="font-weight:600;color:#1a1a1a;">$40</span></div>
+                            <div class="hbar-track"><div class="hbar-fill" data-width="21" style="background:linear-gradient(90deg,#2d7d6f,#4aa897);"></div></div>
+                        </div>
+                        <div>
+                            <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:0.3rem;"><span style="color:#4a4a4a;">Fuel &amp; Delivery</span><span style="font-weight:600;color:#1a1a1a;">~$50</span></div>
+                            <div class="hbar-track"><div class="hbar-fill" data-width="26" style="background:linear-gradient(90deg,#2d7d6f,#4aa897);"></div></div>
+                        </div>
+                        <div style="border-top:1px solid rgba(0,0,0,0.07);padding-top:0.6rem;margin-top:0.2rem;display:flex;justify-content:space-between;">
+                            <span style="font-size:0.82rem;font-weight:700;color:#1a1a1a;">Total</span>
+                            <span style="font-size:0.82rem;font-weight:700;color:#c0493e;">$190/mo</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 4: UNIT ECONOMICS -->
+    <div class="slide" data-slide="4">
+        <div class="bg-geo">
+            <div class="geo-circle" style="width:350px;height:350px;top:-80px;right:-80px;background:radial-gradient(circle,rgba(196,129,58,0.08),transparent 70%);"></div>
+            <div class="geo-circle" style="width:250px;height:250px;bottom:-60px;left:-60px;background:radial-gradient(circle,rgba(45,125,111,0.07),transparent 70%);"></div>
+        </div>
+        <div class="content">
+            <span class="rule reveal"></span>
+            <div class="reveal" style="font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:#2d7d6f;font-weight:600;margin-bottom:0.6rem;">Unit Economics</div>
+            <h2 class="reveal" style="font-family:'DM Serif Display',serif;font-size:clamp(1.8rem,3.5vw,2.6rem);font-style:italic;margin-bottom:1.8rem;line-height:1.2;">Each unit pays for itself in under 4 months —<br>then generates pure profit indefinitely.</h2>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.4rem;">
+                <div class="card reveal" style="padding:1.3rem;text-align:center;">
+                    <div style="font-size:1.6rem;margin-bottom:0.5rem;">💵</div>
+                    <div style="font-family:'DM Serif Display',serif;font-size:1.8rem;font-style:italic;color:#2d7d6f;">$200</div>
+                    <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:#888880;margin-top:0.3rem;">Cost per set</div>
+                </div>
+                <div class="card reveal" style="padding:1.3rem;text-align:center;">
+                    <div style="font-size:1.6rem;margin-bottom:0.5rem;">📅</div>
+                    <div style="font-family:'DM Serif Display',serif;font-size:1.8rem;font-style:italic;color:#2d7d6f;">$55</div>
+                    <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:#888880;margin-top:0.3rem;">Revenue / month</div>
+                </div>
+                <div class="card reveal" style="padding:1.3rem;text-align:center;">
+                    <div style="font-size:1.6rem;margin-bottom:0.5rem;">⏱️</div>
+                    <div style="font-family:'DM Serif Display',serif;font-size:1.8rem;font-style:italic;color:#c4813a;">3.6 mo</div>
+                    <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:#888880;margin-top:0.3rem;">Break-even</div>
+                </div>
+                <div class="card reveal" style="padding:1.3rem;text-align:center;">
+                    <div style="font-size:1.6rem;margin-bottom:0.5rem;">📈</div>
+                    <div style="font-family:'DM Serif Display',serif;font-size:1.8rem;font-style:italic;color:#2d7d6f;">$460</div>
+                    <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:#888880;margin-top:0.3rem;">Net profit, year 1</div>
+                </div>
+            </div>
+            <div class="card reveal" style="padding:1.4rem 1.8rem;">
+                <div style="font-weight:600;font-size:0.9rem;margin-bottom:1rem;color:#1a1a1a;">Year-1 P&amp;L Per Unit</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;font-size:0.85rem;">
+                    <div style="display:flex;justify-content:space-between;padding:0.5rem 0.8rem;background:#f7f4f0;border-radius:8px;">
+                        <span style="color:#4a4a4a;">Unit cost</span><strong style="color:#c0493e;">-$200</strong>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;padding:0.5rem 0.8rem;background:#f7f4f0;border-radius:8px;">
+                        <span style="color:#4a4a4a;">12 months revenue</span><strong style="color:#2d7d6f;">+$660</strong>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;padding:0.5rem 0.8rem;background:rgba(45,125,111,0.08);border-radius:8px;border:1px solid rgba(45,125,111,0.15);">
+                        <span style="color:#1a1a1a;font-weight:700;">Net profit</span><strong style="color:#2d7d6f;font-size:1rem;">+$460</strong>
+                    </div>
+                </div>
+                <div style="font-size:0.78rem;color:#888880;margin-top:0.8rem;">After year 1, the asset is fully paid off. Each unit generates ~$660/year in perpetuity (less minimal maintenance).</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 5: INVESTMENT TERMS -->
+    <div class="slide" data-slide="5" style="background:#1a2e2b;">
+        <div class="bg-geo">
+            <div class="geo-circle" style="width:500px;height:500px;top:-180px;right:-150px;background:radial-gradient(circle,rgba(74,168,151,0.2),transparent 70%);"></div>
+            <div class="geo-circle" style="width:350px;height:350px;bottom:-120px;left:-80px;background:radial-gradient(circle,rgba(196,129,58,0.15),transparent 70%);"></div>
+        </div>
+        <div style="position:absolute;inset:0;z-index:0;opacity:0.03;background-image:linear-gradient(rgba(255,255,255,0.5) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.5) 1px,transparent 1px);background-size:60px 60px;"></div>
+        <div class="content" style="z-index:2;position:relative;text-align:center;">
+            <div class="reveal" style="font-size:0.7rem;letter-spacing:0.25em;text-transform:uppercase;color:#4aa897;font-weight:600;margin-bottom:0.8rem;">Investment Terms</div>
+            <h2 class="reveal" style="font-family:'DM Serif Display',serif;font-size:clamp(1.8rem,3.5vw,2.8rem);font-style:italic;color:#f7f4f0;margin-bottom:1.5rem;line-height:1.15;">Clear terms. Simple math.</h2>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.4rem;">
+                <div class="reveal" style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:1.4rem 1.2rem;">
+                    <div style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.15em;color:rgba(247,244,240,0.45);margin-bottom:0.5rem;">Investment Range</div>
+                    <div style="font-family:'DM Serif Display',serif;font-size:1.9rem;font-style:italic;color:#4aa897;margin-bottom:0.2rem;">$1,000 – $10,000</div>
+                    <div style="font-size:0.78rem;color:rgba(247,244,240,0.5);">Min $1k · Max $10k</div>
+                </div>
+                <div class="reveal" style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:1.4rem 1.2rem;">
+                    <div style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.15em;color:rgba(247,244,240,0.45);margin-bottom:0.5rem;">Fixed ROI</div>
+                    <div style="font-family:'DM Serif Display',serif;font-size:1.9rem;font-style:italic;color:#d4943f;margin-bottom:0.2rem;">25%</div>
+                    <div style="font-size:0.78rem;color:rgba(247,244,240,0.5);">Not equity — fixed debt return</div>
+                </div>
+                <div class="reveal" style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:1.4rem 1.2rem;">
+                    <div style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.15em;color:rgba(247,244,240,0.45);margin-bottom:0.5rem;">Term</div>
+                    <div style="font-family:'DM Serif Display',serif;font-size:1.9rem;font-style:italic;color:#f7f4f0;margin-bottom:0.2rem;">12 Months</div>
+                    <div style="font-size:0.78rem;color:rgba(247,244,240,0.5);">Monthly or lump sum</div>
+                </div>
+            </div>
+            <!-- INTERACTIVE SLIDER -->
+            <div class="reveal" style="background:rgba(255,255,255,0.06);border:1px solid rgba(74,168,151,0.3);border-radius:16px;padding:1.4rem 2rem;max-width:620px;margin:0 auto;">
+                <div style="font-size:0.68rem;text-transform:uppercase;letter-spacing:0.15em;color:rgba(247,244,240,0.4);margin-bottom:1rem;">Your Investment Calculator</div>
+                <!-- Slider row -->
+                <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem;">
+                    <span style="font-size:0.78rem;color:rgba(247,244,240,0.45);white-space:nowrap;">$1,000</span>
+                    <input type="range" id="inv-slider" min="1000" max="10000" step="500" value="5000"
+                        style="flex:1;-webkit-appearance:none;appearance:none;height:6px;border-radius:4px;background:linear-gradient(to right,#4aa897 0%,#4aa897 40%,rgba(255,255,255,0.15) 40%);outline:none;cursor:pointer;">
+                    <span style="font-size:0.78rem;color:rgba(247,244,240,0.45);white-space:nowrap;">$10,000</span>
+                </div>
+                <!-- Output row -->
+                <div style="display:flex;align-items:center;justify-content:space-around;gap:0.8rem;">
+                    <div style="text-align:center;">
+                        <div id="inv-amount" style="font-family:'DM Serif Display',serif;font-size:1.6rem;font-style:italic;color:#f7f4f0;">$5,000</div>
+                        <div style="font-size:0.72rem;color:rgba(247,244,240,0.4);">You invest</div>
+                    </div>
+                    <div style="font-size:1.2rem;color:#4aa897;opacity:0.5;">→</div>
+                    <div style="text-align:center;">
+                        <div id="inv-return" style="font-family:'DM Serif Display',serif;font-size:1.6rem;font-style:italic;color:#4aa897;">$6,250</div>
+                        <div style="font-size:0.72rem;color:rgba(247,244,240,0.4);">Returned to you</div>
+                    </div>
+                    <div style="font-size:1.2rem;color:#d4943f;opacity:0.5;">→</div>
+                    <div style="text-align:center;">
+                        <div id="inv-profit" style="font-family:'DM Serif Display',serif;font-size:1.6rem;font-style:italic;color:#d4943f;">+$1,250</div>
+                        <div style="font-size:0.72rem;color:rgba(247,244,240,0.4);">Your profit</div>
+                    </div>
+                    <div style="font-size:1.2rem;color:rgba(247,244,240,0.2);">|</div>
+                    <div style="text-align:center;">
+                        <div id="inv-monthly" style="font-family:'DM Serif Display',serif;font-size:1.6rem;font-style:italic;color:#c4813a;">~$521</div>
+                        <div style="font-size:0.72rem;color:rgba(247,244,240,0.4);">If monthly</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 6: USE OF FUNDS -->
+    <div class="slide" data-slide="6">
+        <div class="bg-geo">
+            <div class="geo-circle" style="width:380px;height:380px;top:-90px;right:-90px;background:radial-gradient(circle,rgba(45,125,111,0.07),transparent 70%);"></div>
+        </div>
+        <div class="content">
+            <span class="rule reveal"></span>
+            <div class="reveal" style="font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:#2d7d6f;font-weight:600;margin-bottom:0.6rem;">Use of Funds</div>
+            <h2 class="reveal" style="font-family:'DM Serif Display',serif;font-size:clamp(1.8rem,3.5vw,2.6rem);font-style:italic;margin-bottom:0.6rem;line-height:1.2;">Every dollar is put to work.</h2>
+            <p class="reveal" style="font-size:0.9rem;color:#4a4a4a;margin-bottom:1.8rem;max-width:600px;">Investment capital isn't exclusively for buying new units — it's invested across the full business infrastructure to drive sustainable growth.</p>
+            <div class="reveal" style="margin-bottom:1.4rem;">
+                <div style="display:flex;gap:0;height:20px;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.1);">
+                    <div style="width:65%;background:linear-gradient(90deg,#2d7d6f,#4aa897);"></div>
+                    <div style="width:12%;background:#c4813a;"></div>
+                    <div style="width:10%;background:#e8a84a;"></div>
+                    <div style="width:8%;background:#7b9e8a;"></div>
+                    <div style="width:5%;background:#b8c4bc;"></div>
+                </div>
+                <div style="display:flex;gap:1.5rem;margin-top:0.7rem;flex-wrap:wrap;">
+                    <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.75rem;"><div style="width:10px;height:10px;border-radius:2px;background:#2d7d6f;flex-shrink:0;"></div><span style="color:#4a4a4a;">New Units <strong style="color:#1a1a1a;">65%</strong></span></div>
+                    <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.75rem;"><div style="width:10px;height:10px;border-radius:2px;background:#c4813a;flex-shrink:0;"></div><span style="color:#4a4a4a;">Marketing &amp; Acquisition <strong style="color:#1a1a1a;">12%</strong></span></div>
+                    <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.75rem;"><div style="width:10px;height:10px;border-radius:2px;background:#e8a84a;flex-shrink:0;"></div><span style="color:#4a4a4a;">Website &amp; Tech <strong style="color:#1a1a1a;">10%</strong></span></div>
+                    <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.75rem;"><div style="width:10px;height:10px;border-radius:2px;background:#7b9e8a;flex-shrink:0;"></div><span style="color:#4a4a4a;">Vehicle &amp; Ops <strong style="color:#1a1a1a;">8%</strong></span></div>
+                    <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.75rem;"><div style="width:10px;height:10px;border-radius:2px;background:#b8c4bc;flex-shrink:0;"></div><span style="color:#4a4a4a;">Reserve <strong style="color:#1a1a1a;">5%</strong></span></div>
+                </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;">
+                <div class="card reveal" style="padding:1.2rem 1.4rem;border-left:3px solid #2d7d6f;border-radius:0 10px 10px 0;">
+                    <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.3rem;">New Rental Units (~65%)</div>
+                    <div style="font-size:0.82rem;color:#4a4a4a;line-height:1.5;">Purchase approximately 32–35 new washer/dryer sets at $200 each, expanding monthly recurring revenue from $330 to over $2,000/mo.</div>
+                </div>
+                <div class="card reveal" style="padding:1.2rem 1.4rem;border-left:3px solid #c4813a;border-radius:0 10px 10px 0;">
+                    <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.3rem;">Marketing &amp; Customer Acquisition (~12%)</div>
+                    <div style="font-size:0.82rem;color:#4a4a4a;line-height:1.5;">Facebook ads, Google local ads, flyers, and a referral program to build a pipeline of qualified tenants and property managers.</div>
+                </div>
+                <div class="card reveal" style="padding:1.2rem 1.4rem;border-left:3px solid #e8a84a;border-radius:0 10px 10px 0;">
+                    <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.3rem;">Website &amp; Tech (~10%)</div>
+                    <div style="font-size:0.82rem;color:#4a4a4a;line-height:1.5;">Build a professional website with online quote requests, customer portals, and automated onboarding workflows to reduce manual overhead.</div>
+                </div>
+                <div class="card reveal" style="padding:1.2rem 1.4rem;border-left:3px solid #7b9e8a;border-radius:0 10px 10px 0;">
+                    <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.3rem;">Vehicle, Ops &amp; Reserve (~13%)</div>
+                    <div style="font-size:0.82rem;color:#4a4a4a;line-height:1.5;">Vehicle maintenance, delivery supplies, spare parts inventory, and a cash reserve buffer for unplanned maintenance needs.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 7: REPAYMENT / HOW YOU GET PAID -->
+    <div class="slide" data-slide="7">
+        <div class="bg-geo">
+            <div class="geo-circle" style="width:320px;height:320px;bottom:-80px;right:-70px;background:radial-gradient(circle,rgba(196,129,58,0.07),transparent 70%);"></div>
+        </div>
+        <div class="content">
+            <span class="rule reveal"></span>
+            <div class="reveal" style="font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:#2d7d6f;font-weight:600;margin-bottom:0.6rem;">Repayment</div>
+            <h2 class="reveal" style="font-family:'DM Serif Display',serif;font-size:clamp(1.8rem,3.5vw,2.6rem);font-style:italic;margin-bottom:1.8rem;line-height:1.2;">You choose how you get paid.</h2>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:1.4rem;">
+                <div class="card reveal" style="padding:1.8rem;border-top:3px solid #2d7d6f;">
+                    <div style="font-size:1.6rem;margin-bottom:0.7rem;">📅</div>
+                    <div style="font-weight:700;font-size:1rem;margin-bottom:0.5rem;">Option A — Monthly</div>
+                    <div style="font-size:0.85rem;color:#4a4a4a;margin-bottom:1.2rem;line-height:1.5;">Receive equal monthly payments over the 12-month term. Predictable income from month one.</div>
+                    <div style="background:#f7f4f0;border-radius:10px;padding:1rem;">
+                        <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:0.4rem;"><span style="color:#4a4a4a;">Monthly payment ($10k)</span><strong style="color:#2d7d6f;">~$1,042</strong></div>
+                        <div style="display:flex;justify-content:space-between;font-size:0.85rem;"><span style="color:#4a4a4a;">Total at 12 months</span><strong style="color:#2d7d6f;">$12,500</strong></div>
+                    </div>
+                </div>
+                <div class="card reveal" style="padding:1.8rem;border-top:3px solid #c4813a;">
+                    <div style="font-size:1.6rem;margin-bottom:0.7rem;">💰</div>
+                    <div style="font-weight:700;font-size:1rem;margin-bottom:0.5rem;">Option B — Lump Sum</div>
+                    <div style="font-size:0.85rem;color:#4a4a4a;margin-bottom:1.2rem;line-height:1.5;">Receive your full principal plus the 25% return in one payment at the end of the 12-month term.</div>
+                    <div style="background:#f7f4f0;border-radius:10px;padding:1rem;">
+                        <div style="display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:0.4rem;"><span style="color:#4a4a4a;">Payment at month 12</span><strong style="color:#c4813a;">$12,500</strong></div>
+                        <div style="display:flex;justify-content:space-between;font-size:0.85rem;"><span style="color:#4a4a4a;">Your profit</span><strong style="color:#c4813a;">+$2,500</strong></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- SLIDE 8: WHY INVEST -->
+    <div class="slide" data-slide="8">
+        <div class="bg-geo">
+            <div class="geo-circle" style="width:340px;height:340px;top:-80px;left:-70px;background:radial-gradient(circle,rgba(45,125,111,0.07),transparent 70%);"></div>
+        </div>
+        <div class="content">
+            <span class="rule reveal"></span>
+            <div class="reveal" style="font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:#2d7d6f;font-weight:600;margin-bottom:0.6rem;">Why Invest</div>
+            <h2 class="reveal" style="font-family:'DM Serif Display',serif;font-size:clamp(1.8rem,3.5vw,2.6rem);font-style:italic;margin-bottom:1.8rem;line-height:1.2;">5 reasons this is a smart, grounded bet.</h2>
+            <div style="display:flex;flex-direction:column;gap:0.75rem;">
+                <div class="card reveal" style="display:flex;align-items:flex-start;gap:1.2rem;padding:1.1rem 1.4rem;">
+                    <div style="width:36px;height:36px;border-radius:8px;background:rgba(45,125,111,0.1);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;">✅</div>
+                    <div><div style="font-weight:700;font-size:0.9rem;margin-bottom:0.2rem;">Already Generating Revenue</div><div style="font-size:0.82rem;color:#4a4a4a;line-height:1.5;">Not a concept — 6 sets are actively rented right now, producing $330/month. Proven demand, zero speculation.</div></div>
+                </div>
+                <div class="card reveal" style="display:flex;align-items:flex-start;gap:1.2rem;padding:1.1rem 1.4rem;">
+                    <div style="width:36px;height:36px;border-radius:8px;background:rgba(45,125,111,0.1);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;">📦</div>
+                    <div><div style="font-weight:700;font-size:0.9rem;margin-bottom:0.2rem;">Tangible, Recoverable Assets</div><div style="font-size:0.82rem;color:#4a4a4a;line-height:1.5;">Units cost $200 and pay off in 3.6 months. In a worst case, physical appliances can be retrieved and resold — capital isn't vaporware.</div></div>
+                </div>
+                <div class="card reveal" style="display:flex;align-items:flex-start;gap:1.2rem;padding:1.1rem 1.4rem;">
+                    <div style="width:36px;height:36px;border-radius:8px;background:rgba(45,125,111,0.1);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;">🔄</div>
+                    <div><div style="font-weight:700;font-size:0.9rem;margin-bottom:0.2rem;">Subscription-Based Recurring Income</div><div style="font-size:0.82rem;color:#4a4a4a;line-height:1.5;">Auto-renewing Stripe payments = predictable cash flow every month. No one-time sales, no invoicing, no chasing payments.</div></div>
+                </div>
+                <div class="card reveal" style="display:flex;align-items:flex-start;gap:1.2rem;padding:1.1rem 1.4rem;">
+                    <div style="width:36px;height:36px;border-radius:8px;background:rgba(45,125,111,0.1);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;">🏗️</div>
+                    <div><div style="font-weight:700;font-size:0.9rem;margin-bottom:0.2rem;">Investment Builds the Full Business</div><div style="font-size:0.82rem;color:#4a4a4a;line-height:1.5;">Funds aren't just for units — they're building marketing pipelines, a professional website, and operational systems that reduce cost-per-customer over time.</div></div>
+                </div>
+                <div class="card reveal" style="display:flex;align-items:flex-start;gap:1.2rem;padding:1.1rem 1.4rem;">
+                    <div style="width:36px;height:36px;border-radius:8px;background:rgba(196,129,58,0.1);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;">📊</div>
+                    <div><div style="font-weight:700;font-size:0.9rem;margin-bottom:0.2rem;">Fixed 25% Return — No Equity Required</div><div style="font-size:0.82rem;color:#4a4a4a;line-height:1.5;">You receive a defined return, not a share of an uncertain future. A clean, fixed-term debt arrangement with a defined exit date.</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 9: CLOSING -->
+    <div class="slide" data-slide="9" style="background:#1a2e2b;">
+        <div class="bg-geo">
+            <div class="geo-circle" style="width:550px;height:550px;top:-200px;right:-180px;background:radial-gradient(circle,rgba(74,168,151,0.18),transparent 70%);"></div>
+            <div class="geo-circle" style="width:400px;height:400px;bottom:-150px;left:-100px;background:radial-gradient(circle,rgba(196,129,58,0.13),transparent 70%);"></div>
+        </div>
+        <div style="position:absolute;inset:0;z-index:0;opacity:0.03;background-image:linear-gradient(rgba(255,255,255,0.5) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.5) 1px,transparent 1px);background-size:60px 60px;"></div>
+        <div class="content" style="z-index:2;position:relative;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;">
+                <div>
+                    <div class="reveal" style="font-size:0.72rem;letter-spacing:0.25em;text-transform:uppercase;color:#4aa897;margin-bottom:1rem;font-weight:600;">Let's Talk</div>
+                    <h2 class="reveal" style="font-family:'DM Serif Display',serif;font-size:clamp(2.2rem,5vw,4rem);font-style:italic;color:#f7f4f0;line-height:1.1;margin-bottom:1.2rem;">Ready to put your money to work?</h2>
+                    <p class="reveal" style="font-size:0.95rem;color:rgba(247,244,240,0.65);line-height:1.6;margin-bottom:2rem;">Simple Rentals is a lean, growing subscription business with real assets, real customers, and a clear 12-month return on your investment.</p>
+                    <div class="reveal" style="font-size:0.82rem;color:rgba(247,244,240,0.4);">Simple Rentals · Leesburg, Florida</div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:1rem;">
+                    <div class="reveal" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:1.4rem 1.8rem;display:flex;justify-content:space-between;align-items:center;">
+                        <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.12em;color:rgba(247,244,240,0.45);">You Invest</div>
+                        <div style="font-family:'DM Serif Display',serif;font-size:1.8rem;font-style:italic;color:#f7f4f0;">$1,000 – $10,000</div>
+                    </div>
+                    <div class="reveal" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:1.4rem 1.8rem;display:flex;justify-content:space-between;align-items:center;">
+                        <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.12em;color:rgba(247,244,240,0.45);">You Earn</div>
+                        <div style="font-family:'DM Serif Display',serif;font-size:1.8rem;font-style:italic;color:#4aa897;">25% ROI</div>
+                    </div>
+                    <div class="reveal" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:1.4rem 1.8rem;display:flex;justify-content:space-between;align-items:center;">
+                        <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.12em;color:rgba(247,244,240,0.45);">You're Done</div>
+                        <div style="font-family:'DM Serif Display',serif;font-size:1.8rem;font-style:italic;color:#d4943f;">In 12 Months</div>
+                    </div>
+                    <div class="reveal" style="background:rgba(74,168,151,0.12);border:1px solid rgba(74,168,151,0.2);border-radius:10px;padding:1rem 1.4rem;font-size:0.82rem;color:rgba(247,244,240,0.6);">
+                        ✍️ DocuSign agreements ready. Terms are legally documented before any funds are transferred.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="nav-controls">
+    <button class="nav-btn" onclick="changeSlide(-1)">&#8249;</button>
+    <div class="slide-dots" id="dots"></div>
+    <button class="nav-btn" onclick="changeSlide(1)">&#8250;</button>
+    <span class="slide-counter" id="counter">1 / 9</span>
+</div>
+</div><!-- /deck-wrapper -->
+
+<script>
+    // 16:9 sizing
+    function resizeDeck() {
+        var w = window.innerWidth, h = window.innerHeight;
+        var ratio = 16/9;
+        var dw, dh;
+        if (w/h > ratio) { dh = h; dw = dh * ratio; } else { dw = w; dh = dw / ratio; }
+        var el = document.getElementById('deck-wrapper');
+        if (el) { el.style.width = dw + 'px'; el.style.height = dh + 'px'; }
+        // scale font
+        document.documentElement.style.fontSize = (dw / 1280 * 16) + 'px';
+    }
+    resizeDeck();
+    window.addEventListener('resize', resizeDeck);
+
+    let current = 1;
+    const total = document.querySelectorAll('.slide').length;
+    const dotsContainer = document.getElementById('dots');
+    const counter = document.getElementById('counter');
+    for (let i = 1; i <= total; i++) { const dot = document.createElement('div'); dot.className = 'dot' + (i === 1 ? ' active' : ''); dot.onclick = () => goToSlide(i); dotsContainer.appendChild(dot); }
+
+    function goToSlide(n) {
+        const prev = document.querySelector('.slide.active');
+        const next = document.querySelector('.slide[data-slide="' + n + '"]');
+        if (prev) prev.classList.remove('active');
+        if (next) { next.classList.add('active'); animateSlide(next); }
+        current = n; updateNav();
+    }
+    function changeSlide(dir) { let next = current + dir; if (next < 1) next = total; if (next > total) next = 1; goToSlide(next); }
+    function updateNav() { document.querySelectorAll('.dot').forEach((d, i) => { d.classList.toggle('active', i + 1 === current); }); counter.textContent = current + ' / ' + total; }
+    document.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); changeSlide(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); changeSlide(-1); } });
+    let touchStartX = 0;
+    document.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; });
+    document.addEventListener('touchend', (e) => { const diff = touchStartX - e.changedTouches[0].clientX; if (Math.abs(diff) > 50) changeSlide(diff > 0 ? 1 : -1); });
+
+    function animateSlide(slide) {
+        slide.querySelectorAll('.reveal').forEach((el, i) => {
+            el.style.transition = 'none';
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(16px)';
+            el.offsetHeight;
+            const delay = i * 0.07;
+            el.style.transition = 'opacity 0.4s ease ' + delay + 's, transform 0.4s ease ' + delay + 's';
+            el.style.opacity = '1';
+            el.style.transform = 'translateY(0px)';
+        });
+        animateSlideEffects(slide);
+    }
+
+    function animateSlideEffects(slide) {
+        slide.querySelectorAll('.hbar-fill:not(.fill-init)').forEach((bar, i) => {
+            bar.classList.add('fill-init');
+            bar.style.width = '0%';
+            bar.style.transition = 'width 0.65s ease ' + (0.4 + i * 0.08) + 's';
+            bar.offsetHeight;
+            bar.style.width = bar.dataset.width + '%';
+        });
+    }
+
+
+    // Investment Slider
+    function updateSlider() {
+        var slider = document.getElementById('inv-slider');
+        if (!slider) return;
+        var val = parseInt(slider.value);
+        var ret = Math.round(val * 1.25);
+        var profit = ret - val;
+        var monthly = Math.round(ret / 12);
+        var fmt = function(n) { return '$' + n.toLocaleString(); };
+        var el;
+        el = document.getElementById('inv-amount'); if (el) el.textContent = fmt(val);
+        el = document.getElementById('inv-return'); if (el) el.textContent = fmt(ret);
+        el = document.getElementById('inv-profit'); if (el) el.textContent = '+' + fmt(profit);
+        el = document.getElementById('inv-monthly'); if (el) el.textContent = '~' + fmt(monthly);
+        var pct = ((val - 1000) / 9000 * 100).toFixed(1);
+        slider.style.background = 'linear-gradient(to right,#4aa897 0%,#4aa897 ' + pct + '%,rgba(255,255,255,0.15) ' + pct + '%)';
+    }
+    document.addEventListener('input', function(e) { if (e.target && e.target.id === 'inv-slider') updateSlider(); });
+    // Init slider when slide 5 is shown
+    var _origGoToSlide = goToSlide;
+    goToSlide = function(n) { _origGoToSlide(n); if (n === 5) setTimeout(updateSlider, 350); };
+    // Init on load if slide 5 is active
+    if (current === 5) setTimeout(updateSlider, 100);
+
+    try { animateSlide(document.querySelector('.slide.active')); } catch(e) {}
+</script>
+</body>
+</html>
